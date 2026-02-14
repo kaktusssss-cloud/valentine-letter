@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Safe Cinematic Love Letter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;height:100vh;
+font-family:'Crimson Text',serif;
+background:linear-gradient(135deg,#4C3D19,#354024,#889063,#CFBB99,#E5D7C4);
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* MAIN */
+.container{
+position:relative;
+width:100%;
+height:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* MAILBOX */
+.mailbox{
+width:280px;
+cursor:pointer;
+filter:drop-shadow(0 15px 30px rgba(0,0,0,.6));
+transition:1s cubic-bezier(.19,1,.22,1);
+z-index:5;
+}
+.mailbox.fade{opacity:0;transform:scale(.85);}
+
+/* LETTER */
+.letter{
+position:absolute;
+width:200px;height:130px;
+background:#E5D7C4;
+border:1px solid #4C3D19;
+box-shadow:0 15px 30px rgba(0,0,0,.4);
+opacity:0;
+z-index:6;
+}
+
+.letter-shadow{
+position:absolute;
+width:260px;height:50px;
+background:radial-gradient(ellipse, rgba(0,0,0,.45) 0%, transparent 70%);
+filter:blur(12px);
+opacity:0;
+transition:2s cubic-bezier(.19,1,.22,1);
+z-index:-1;
+}
+
+/* Animations */
+.fall{animation:fall 2.8s forwards;}
+@keyframes fall{
+0%{opacity:0;transform:translateY(-200px) rotate(0);}
+60%{opacity:1;}
+100%{transform:translateY(180px) rotate(6deg);}
+}
+
+.rise{animation:rise 2s forwards;}
+@keyframes rise{
+0%{transform:translateY(180px) rotate(6deg);}
+100%{transform:translateY(-40px) rotate(0);}
+}
+
+.open{
+width:620px;height:400px;padding:40px;
+background:#F1E7D2;
+animation:open 1.5s forwards;
+}
+@keyframes open{
+0%{transform:scale(.85);}
+100%{transform:scale(1);}
+}
+
+.shift-left{
+transform:translateX(-340px)!important;
+transition:2s cubic-bezier(.19,1,.22,1);
+}
+
+/* TEXT */
+.content{display:none;font-size:18px;line-height:1.8;color:#3b3b2b;}
+.open .content{display:block;}
+
+.reveal span{
+display:inline-block;
+opacity:0;
+transform:translateY(20px);
+animation:revealText 1s forwards;
+}
+@keyframes revealText{to{opacity:1;transform:translateY(0);}}
+
+/* INTERACTION */
+.interaction{
+position:absolute;
+right:8%;
+top:50%;
+transform:translateY(-50%);
+max-width:320px;
+text-align:center;
+opacity:0;
+transition:2s cubic-bezier(.19,1,.22,1);
+z-index:7;
+}
+.interaction.show{opacity:1;}
+
+button{
+margin:8px;
+padding:8px 18px;
+background:#CFBB99;
+border:1px solid #4C3D19;
+font-family:'Crimson Text',serif;
+cursor:pointer;
+}
+
+.response{display:none;margin-top:15px;}
+.response.show{display:block;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- MAILBOX -->
+<div class="mailbox" id="mailbox">
+<svg viewBox="0 0 280 320">
+<rect x="30" y="120" width="220" height="200" fill="#6b2f1a" rx="10"/>
+<rect x="40" y="130" width="200" height="180" fill="#8a3b22" rx="6"/>
+<rect x="100" y="150" width="80" height="18" fill="#3b1b10"/>
+</svg>
+</div>
+
+<!-- LETTER -->
+<div class="letter" id="letter">
+<div class="letter-shadow" id="shadow"></div>
+<div class="content reveal" id="text">
+“Haii, happy valentine's dayy yaaa.  
+sorry aku ngasihnya pakai perantara karena takut kalau ngasih sendiri hehe.  
+Kalau kamu tau aku siapa, please anggap aja pesan dan coklat ini nggak pernah ada 🤍  
+Have a really nice day.”
+
+— your secret admirer
+</div>
+</div>
+
+<!-- INTERACTION -->
+<div class="interaction" id="interaction">
+<div id="question">Can you guess who this is from?</div>
+<div id="btn1">
+<button id="yes1">yes</button>
+<button id="no1">no</button>
+</div>
+
+<div class="response" id="r1">Keep it secret ya 🤍</div>
+
+<div class="response" id="r2">
+Curious who it is?<br>
+<button id="yes2">yes</button>
+<button id="no2">no thanks</button>
+</div>
+
+<div class="response" id="r3">
+I'll give you a hint 🌿<br><br>
+1. Ga introvert, tapi juga ga extrovert.<br>
+2. Notices you in silence.<br>
+3. Someone who cares quietly.<br><br>
+Good luck guessing 🤍
+</div>
+
+<div class="response" id="r4">Have a beautiful day 🤍</div>
+</div>
+
+</div>
+
+<script>
+const mailbox=document.getElementById('mailbox');
+const letter=document.getElementById('letter');
+const shadow=document.getElementById('shadow');
+const interaction=document.getElementById('interaction');
+const text=document.getElementById('text');
+
+const question=document.getElementById('question');
+const btn1=document.getElementById('btn1');
+const r1=document.getElementById('r1');
+const r2=document.getElementById('r2');
+const r3=document.getElementById('r3');
+const r4=document.getElementById('r4');
+
+function cinematicText(el){
+const t=el.innerText;
+el.innerHTML="";
+[...t].forEach((c,i)=>{
+const s=document.createElement("span");
+s.innerText=c===" "?"\u00A0":c;
+s.style.animationDelay=`${i*0.035}s`;
+el.appendChild(s);
+});
+}
+
+mailbox.onclick=()=>{
+letter.style.opacity=1;
+letter.classList.add('fall');
+shadow.style.opacity=1;
+
+setTimeout(()=>{
+mailbox.classList.add('fade');
+
+setTimeout(()=>{
+letter.classList.add('rise');
+
+setTimeout(()=>{
+letter.classList.add('open');
+
+setTimeout(()=>{
+letter.classList.add('shift-left');
+cinematicText(text);
+interaction.classList.add('show');
+},1600);
+
+},2000);
+
+},2000);
+};
+
+/* INTERACTION FLOW */
+document.addEventListener('click',(e)=>{
+if(e.target.id==='yes1'){
+btn1.style.display='none';
+question.style.display='none';
+r1.classList.add('show');
+}
+if(e.target.id==='no1'){
+btn1.style.display='none';
+question.style.display='none';
+r2.classList.add('show');
+}
+if(e.target.id==='yes2'){
+r2.style.display='none';
+r3.classList.add('show');
+}
+if(e.target.id==='no2'){
+r2.style.display='none';
+r4.classList.add('show');
+}
+});
+</script>
+
+</body>
+</html>
